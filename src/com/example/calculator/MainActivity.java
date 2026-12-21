@@ -21,12 +21,17 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
-    private static final int BG = 0xFF101014;
-    private static final int KEY_NUM = 0xFF2A2A31;
-    private static final int KEY_FN = 0xFF4A4A52;
-    private static final int KEY_OP = 0xFFFF9F0A;
-    private static final int TEXT_MAIN = 0xFFF5F5F7;
-    private static final int TEXT_DIM = 0xFF8E8E96;
+    // Pastel night theme
+    private static final int KEY_NUM = 0x24FFFFFF;
+    private static final int KEY_NUM_EDGE = 0x33FFFFFF;
+    private static final int KEY_FN = 0xFFCBBDFF;
+    private static final int KEY_OP = 0xFFFF9EB5;
+    private static final int KEY_EQ_END = 0xFFFFC59E;
+    private static final int TEXT_MAIN = 0xFFFFFFFF;
+    private static final int TEXT_ON_FN = 0xFF2B2452;
+    private static final int TEXT_DIM = 0xFFB9B0DD;
+    private static final int TEXT_KOREAN = 0xFFD7C9FF;
+    private static final int TEXT_FUN = 0xFFFFC2D1;
 
     private static final String[][] KEYS = {
             {"AC", "⌫", "%", Calculator.DIV},
@@ -42,6 +47,7 @@ public class MainActivity extends Activity {
     private TextView koreanView;
     private TextView funView;
     private ConfettiView confetti;
+    private CatView cat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +55,7 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(BG);
+        root.setBackground(new StarryBackground(getResources().getDisplayMetrics().density));
         int pad = dp(16);
         root.setPadding(pad, pad, pad, pad);
         applySystemBarInsets(root, pad);
@@ -64,7 +70,7 @@ public class MainActivity extends Activity {
 
         // Easter-egg message, shown only after a special result.
         funView = new TextView(this);
-        funView.setTextColor(KEY_OP);
+        funView.setTextColor(TEXT_FUN);
         funView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         funView.setGravity(Gravity.END);
         funView.setContentDescription("fun");
@@ -88,12 +94,14 @@ public class MainActivity extends Activity {
         resultView.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         resultView.setAutoSizeTextTypeUniformWithConfiguration(28, 80, 2, TypedValue.COMPLEX_UNIT_SP);
         resultView.setContentDescription("result");
-        display.addView(resultView, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(96)));
+        LinearLayout.LayoutParams resultLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(96));
+        resultLp.topMargin = dp(78); // headroom for the cat that lives on the number
+        display.addView(resultView, resultLp);
 
         // The current number read aloud in Korean (e.g. 12,345 → 만 이천삼백사십오).
         koreanView = new TextView(this);
-        koreanView.setTextColor(TEXT_DIM);
+        koreanView.setTextColor(TEXT_KOREAN);
         koreanView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         koreanView.setGravity(Gravity.END);
         koreanView.setMaxLines(2);
@@ -119,6 +127,9 @@ public class MainActivity extends Activity {
         // Confetti overlay sits above everything and lets touches through.
         FrameLayout frame = new FrameLayout(this);
         frame.addView(root);
+        cat = new CatView(this);
+        cat.setStage(resultView);
+        frame.addView(cat);
         confetti = new ConfettiView(this);
         frame.addView(confetti);
         setContentView(frame);
@@ -131,16 +142,25 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setStateListAnimator(null);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, key.equals("AC") ? 24 : 30);
-        b.setTextColor(TEXT_MAIN);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setContentDescription("key " + key);
 
-        int color = isOperator(key) || key.equals("=") ? KEY_OP
-                : (key.equals("AC") || key.equals("⌫") || key.equals("%")) ? KEY_FN
-                : KEY_NUM;
+        boolean fn = key.equals("AC") || key.equals("⌫") || key.equals("%");
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color);
-        shape.setCornerRadius(dp(24));
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), shape, null));
+        if (key.equals("=")) {
+            shape.setOrientation(GradientDrawable.Orientation.TL_BR);
+            shape.setColors(new int[]{KEY_OP, KEY_EQ_END});
+        } else if (isOperator(key)) {
+            shape.setColor(KEY_OP);
+        } else if (fn) {
+            shape.setColor(KEY_FN);
+        } else {
+            shape.setColor(KEY_NUM);
+            shape.setStroke(dp(1), KEY_NUM_EDGE);
+        }
+        b.setTextColor(fn ? TEXT_ON_FN : TEXT_MAIN);
+        shape.setCornerRadius(dp(28));
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), shape, null));
 
         b.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -156,8 +176,21 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cat.start();
+    }
+
+    @Override
+    protected void onPause() {
+        cat.stop();
+        super.onPause();
+    }
+
     private void onKey(String key) {
         hideFun();
+        cat.onKeyPressed();
         switch (key) {
             case "AC": calc.clear(); break;
             case "⌫": calc.backspace(); break;
@@ -186,6 +219,7 @@ public class MainActivity extends Activity {
     private void celebrate() {
         if (calc.isError()) {
             showFun(EasterEggs.DIVIDE_BY_ZERO);
+            cat.startle();
             ObjectAnimator.ofFloat(resultView, View.TRANSLATION_X, 0, 30, -30, 24, -24, 12, -12, 0)
                     .setDuration(500).start();
             resultView.performHapticFeedback(HapticFeedbackConstants.REJECT);
@@ -194,6 +228,7 @@ public class MainActivity extends Activity {
         EasterEggs.Egg egg = EasterEggs.forResult(calc.getDisplay());
         if (egg == null) return;
         showFun(egg.message);
+        cat.celebrate();
         if (egg.confetti) {
             confetti.burst();
             resultView.setPivotX(resultView.getWidth());

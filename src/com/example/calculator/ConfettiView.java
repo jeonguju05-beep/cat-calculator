@@ -11,7 +11,7 @@ import java.util.Random;
 
 /** Full-screen overlay that drops a burst of confetti. Ignores touches. */
 public final class ConfettiView extends View {
-    private static final int[] COLORS = {0xFFFF9F0A, 0xFFFF375F, 0xFF30D158, 0xFF0A84FF, 0xFFBF5AF2, 0xFFFFD60A};
+    private static final int[] COLORS = {0xFFFF9EB5, 0xFFCBBDFF, 0xFFFFC59E, 0xFFA8E6CF, 0xFFFFF1C1, 0xFF9FD4FF};
     private static final int COUNT = 140;
     private static final long DURATION_MS = 2800;
 

@@ -1,0 +1,214 @@
+﻿[
+    {
+        "id":  "T01",
+        "title":  "첫 화면 (고양이가 0 위에 앉아 있음)",
+        "input":  null,
+        "expected":  {
+                         "result":  "0"
+                     },
+        "actual":  {
+                       "expression":  null,
+                       "result":  "0",
+                       "korean":  null,
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  "01-home"
+    },
+    {
+        "id":  "T02",
+        "title":  "숫자 입력 + 한글 읽기, 고양이가 새 숫자로 점프",
+        "input":  "1 2 3 4 5",
+        "expected":  {
+                         "korean":  "만 이천삼백사십오",
+                         "result":  "12,345"
+                     },
+        "actual":  {
+                       "expression":  null,
+                       "result":  "12,345",
+                       "korean":  "만 이천삼백사십오",
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  "02-typing"
+    },
+    {
+        "id":  "T03",
+        "title":  "연산자 우선순위",
+        "input":  "AC 1 2 + 3 * 4 =",
+        "expected":  {
+                         "result":  "24",
+                         "korean":  "이십사",
+                         "expression":  "12 + 3 × 4 ="
+                     },
+        "actual":  {
+                       "expression":  "12 + 3 × 4 =",
+                       "result":  "24",
+                       "korean":  "이십사",
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  "03-precedence"
+    },
+    {
+        "id":  "T04",
+        "title":  "소수 정확도",
+        "input":  "AC 0 . 1 + 0 . 2 =",
+        "expected":  {
+                         "korean":  "영 점 삼",
+                         "result":  "0.3"
+                     },
+        "actual":  {
+                       "expression":  "0.1 + 0.2 =",
+                       "result":  "0.3",
+                       "korean":  "영 점 삼",
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  null
+    },
+    {
+        "id":  "T05",
+        "title":  "이스터에그 1004 (색종이 + 고양이 점프)",
+        "input":  "AC 1 0 0 0 + 4 =",
+        "expected":  {
+                         "fun":  "천사 😇",
+                         "result":  "1,004"
+                     },
+        "actual":  {
+                       "expression":  "1,000 + 4 =",
+                       "result":  "1,004",
+                       "korean":  "천사",
+                       "fun":  "천사 😇"
+                   },
+        "pass":  true,
+        "screenshot":  "04-egg-1004"
+    },
+    {
+        "id":  "T06",
+        "title":  "이스터에그 777 잭팟",
+        "input":  "AC 7 0 0 + 7 7 =",
+        "expected":  {
+                         "fun":  "🎰 잭팟! 🎰",
+                         "result":  "777"
+                     },
+        "actual":  {
+                       "expression":  "700 + 77 =",
+                       "result":  "777",
+                       "korean":  "칠백칠십칠",
+                       "fun":  "🎰 잭팟! 🎰"
+                   },
+        "pass":  true,
+        "screenshot":  null
+    },
+    {
+        "id":  "T07",
+        "title":  "1억 이상 부자",
+        "input":  "AC 1 2 3 4 5 * 1 0 0 0 0 =",
+        "expected":  {
+                         "fun":  "부자다! 💰💰💰",
+                         "result":  "123,450,000",
+                         "korean":  "일억 이천삼백사십오만"
+                     },
+        "actual":  {
+                       "expression":  "12,345 × 10,000 =",
+                       "result":  "123,450,000",
+                       "korean":  "일억 이천삼백사십오만",
+                       "fun":  "부자다! 💰💰💰"
+                   },
+        "pass":  true,
+        "screenshot":  "05-rich"
+    },
+    {
+        "id":  "T08",
+        "title":  "0으로 나누기 (고양이 깜짝)",
+        "input":  "AC 5 / 0 =",
+        "expected":  {
+                         "fun":  "0으로 나누면 우주가 멸망해요 💥",
+                         "result":  "오류"
+                     },
+        "actual":  {
+                       "expression":  "5 ÷ 0 =",
+                       "result":  "오류",
+                       "korean":  null,
+                       "fun":  "0으로 나누면 우주가 멸망해요 💥"
+                   },
+        "pass":  true,
+        "screenshot":  "06-divide-by-zero"
+    },
+    {
+        "id":  "T09",
+        "title":  "백스페이스, ±, %",
+        "input":  "AC 1 2 3 4 5 del del neg %",
+        "expected":  {
+                         "result":  "-1.23"
+                     },
+        "actual":  {
+                       "expression":  null,
+                       "result":  "-1.23",
+                       "korean":  "마이너스 일 점 이삼",
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  null
+    },
+    {
+        "id":  "T10",
+        "title":  "연산자 바꾸기 (마지막 연산자 교체)",
+        "input":  "AC 9 + / 3 =",
+        "expected":  {
+                         "result":  "3",
+                         "expression":  "9 ÷ 3 ="
+                     },
+        "actual":  {
+                       "expression":  "9 ÷ 3 =",
+                       "result":  "3",
+                       "korean":  "삼",
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  null
+    },
+    {
+        "id":  "T11",
+        "title":  "고양이 쓰다듬기 (하트 + 말풍선)",
+        "input":  "AC 7, 고양이 탭",
+        "expected":  {
+                         "visual":  "하트와 말풍선"
+                     },
+        "actual":  {
+                       "visual":  "스크린샷 확인"
+                   },
+        "pass":  null,
+        "screenshot":  "07-pet"
+    },
+    {
+        "id":  "T12",
+        "title":  "12초 방치하면 잠들기 (Zzz)",
+        "input":  "15초 대기",
+        "expected":  {
+                         "visual":  "웅크린 고양이 + z"
+                     },
+        "actual":  {
+                       "visual":  "스크린샷 확인"
+                   },
+        "pass":  null,
+        "screenshot":  "08-sleep"
+    },
+    {
+        "id":  "T13",
+        "title":  "자는 고양이 깨우기",
+        "input":  "8",
+        "expected":  {
+                         "result":  "78"
+                     },
+        "actual":  {
+                       "expression":  null,
+                       "result":  "78",
+                       "korean":  "칠십팔",
+                       "fun":  null
+                   },
+        "pass":  true,
+        "screenshot":  "09-wake"
+    }
+]
