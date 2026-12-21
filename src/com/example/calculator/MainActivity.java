@@ -1,5 +1,6 @@
 package com.example.calculator;
 
+import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Insets;
@@ -13,7 +14,9 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -36,6 +39,9 @@ public class MainActivity extends Activity {
     private final Calculator calc = new Calculator();
     private TextView expressionView;
     private TextView resultView;
+    private TextView koreanView;
+    private TextView funView;
+    private ConfettiView confetti;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +62,17 @@ public class MainActivity extends Activity {
         root.addView(display, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        // Easter-egg message, shown only after a special result.
+        funView = new TextView(this);
+        funView.setTextColor(KEY_OP);
+        funView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        funView.setGravity(Gravity.END);
+        funView.setContentDescription("fun");
+        funView.setVisibility(View.GONE);
+        LinearLayout.LayoutParams funLp = matchWrap();
+        funLp.bottomMargin = dp(12);
+        display.addView(funView, funLp);
+
         expressionView = new TextView(this);
         expressionView.setTextColor(TEXT_DIM);
         expressionView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
@@ -74,6 +91,15 @@ public class MainActivity extends Activity {
         display.addView(resultView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(96)));
 
+        // The current number read aloud in Korean (e.g. 12,345 → 만 이천삼백사십오).
+        koreanView = new TextView(this);
+        koreanView.setTextColor(TEXT_DIM);
+        koreanView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        koreanView.setGravity(Gravity.END);
+        koreanView.setMaxLines(2);
+        koreanView.setContentDescription("korean");
+        display.addView(koreanView, matchWrap());
+
         // Keypad: 5 rows x 4 columns of square-ish rounded keys.
         LinearLayout keypad = new LinearLayout(this);
         keypad.setOrientation(LinearLayout.VERTICAL);
@@ -90,7 +116,12 @@ public class MainActivity extends Activity {
         }
         root.addView(keypad, matchWrap());
 
-        setContentView(root);
+        // Confetti overlay sits above everything and lets touches through.
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(root);
+        confetti = new ConfettiView(this);
+        frame.addView(confetti);
+        setContentView(frame);
         render();
     }
 
@@ -126,13 +157,17 @@ public class MainActivity extends Activity {
     }
 
     private void onKey(String key) {
+        hideFun();
         switch (key) {
             case "AC": calc.clear(); break;
             case "⌫": calc.backspace(); break;
             case "%": calc.percent(); break;
             case "±": calc.toggleSign(); break;
             case ".": calc.dot(); break;
-            case "=": calc.equals(); break;
+            case "=":
+                calc.equals();
+                celebrate();
+                break;
             default:
                 if (isOperator(key)) calc.operator(key);
                 else calc.digit(key.charAt(0));
@@ -144,6 +179,43 @@ public class MainActivity extends Activity {
         expressionView.setText(calc.getExpression());
         String d = calc.getDisplay();
         resultView.setText(calc.isError() ? d : Calculator.format(d));
+        String korean = calc.isError() || d.equals("0") ? null : KoreanNumber.read(d);
+        koreanView.setText(korean == null ? "" : korean);
+    }
+
+    private void celebrate() {
+        if (calc.isError()) {
+            showFun(EasterEggs.DIVIDE_BY_ZERO);
+            ObjectAnimator.ofFloat(resultView, View.TRANSLATION_X, 0, 30, -30, 24, -24, 12, -12, 0)
+                    .setDuration(500).start();
+            resultView.performHapticFeedback(HapticFeedbackConstants.REJECT);
+            return;
+        }
+        EasterEggs.Egg egg = EasterEggs.forResult(calc.getDisplay());
+        if (egg == null) return;
+        showFun(egg.message);
+        if (egg.confetti) {
+            confetti.burst();
+            resultView.setPivotX(resultView.getWidth());
+            resultView.setPivotY(resultView.getHeight());
+            resultView.setScaleX(0.6f);
+            resultView.setScaleY(0.6f);
+            resultView.animate().scaleX(1f).scaleY(1f)
+                    .setInterpolator(new OvershootInterpolator(3f)).setDuration(450).start();
+        }
+    }
+
+    private void showFun(String message) {
+        funView.setText(message);
+        funView.setVisibility(View.VISIBLE);
+        funView.setAlpha(0f);
+        funView.setTranslationY(dp(12));
+        funView.animate().alpha(1f).translationY(0).setDuration(300).start();
+    }
+
+    private void hideFun() {
+        funView.animate().cancel();
+        funView.setVisibility(View.GONE);
     }
 
     private static boolean isOperator(String k) {
